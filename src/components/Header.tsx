@@ -98,9 +98,9 @@ export function Header({
           <BrandMark />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="whitespace-nowrap text-[20px] font-extrabold leading-none tracking-[-0.02em] text-slate-900 sm:text-[22px]">
+              <h1 className="whitespace-nowrap text-[20px] font-extrabold leading-none tracking-[-0.02em] text-slate-900 sm:text-[22px]">
                 Invoice &amp; Chop
-              </span>
+              </h1>
               <span className="hidden rounded-full border border-gold/40 bg-gold/10 px-1.5 py-[2px] text-[8.5px] font-bold uppercase tracking-[0.16em] text-gold sm:inline">
                 Malaysia
               </span>

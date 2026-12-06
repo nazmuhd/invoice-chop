@@ -17,6 +17,8 @@ The production app is an installable PWA and works offline after the first load.
 **Live:** <https://invoice-chop.vercel.app> — nothing to sign up for, no server
 side; every byte you type stays in your own browser.
 
+![Invoice & Chop — a Malaysian A4 invoice with a company chop](public/og.png)
+
 ## What it does
 
 **Company chop studio — step 1**
