@@ -140,6 +140,27 @@ the manifest uses `start_url: "/"`. Routing is hash-based, so no rewrite rules
 are needed. Keep `sw.js` and `workbox-*.js` cacheable only briefly so clients
 pick up updates; the hashed `assets/*` files can be cached forever.
 
+## SEO, security and privacy
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/robots.txt` | Crawl rules and sitemap pointer |
+| `/sitemap.xml` | Single-page sitemap |
+| `/.well-known/security.txt` | RFC 9116 vulnerability contact |
+| `SECURITY.md` | Scope, threat model and reporting channels |
+
+- `index.html` carries a canonical URL, `index, follow` robots meta, Open Graph
+  and Twitter cards, and a JSON-LD `WebApplication` + `WebSite` graph.
+- The deployed build sends these headers: `Content-Security-Policy`
+  (`default-src 'self'`, no inline scripts, `frame-ancestors 'none'`),
+  `Strict-Transport-Security`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy: same-origin`,
+  `Referrer-Policy` and a restrictive `Permissions-Policy`.
+- Hashed `/assets/*` and `/fonts/*` are cached for a year; `sw.js`, `workbox-*.js`
+  and the manifest always revalidate.
+- No analytics script is bundled into the app logic — only the public Vercel
+  deployment includes `@vercel/analytics`. It is cookieless and aggregate.
+
 ## Your data
 
 - Text data (profile, invoice fields, settings, saved documents) is stored in
@@ -148,6 +169,10 @@ pick up updates; the hashed `assets/*` files can be cached forever.
   (`invoice-and-chop` → `images`); localStorage keeps only the references.
 - **Document library → Export backup** writes a JSON file with text data and
   embedded image assets. Import restores both the text and the images.
+- The public deployment counts **anonymous page views** with Vercel Web
+  Analytics: no cookies, no fingerprinting, no cross-site tracking, and it never
+  receives invoice text, client details or uploaded files. Self-hosted copies
+  send nothing at all.
 - Clearing site data also clears saved invoices, clients and images, so keep a
   backup if the records matter. Browser storage is not a substitute for your
   LHDN record-keeping obligations — export backups regularly.
@@ -189,6 +214,9 @@ public/
   logo.svg                   source mark
   pwa-*.png, favicon.ico     generated PWA icons
   fonts/                     self-hosted Latin font files
+  og.png                     1200×630 social card
+  robots.txt, sitemap.xml    crawler hints
+  .well-known/security.txt   RFC 9116 contact
 legacy/                      original two standalone HTML tools
 ```
 
