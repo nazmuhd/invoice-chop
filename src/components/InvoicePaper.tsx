@@ -12,6 +12,7 @@ import { contactLineOf, regLabelOf, renderStamp } from "../lib/stamp";
 import { GENERAL_TIN, isoCurrency } from "../lib/einvoice";
 import { signatureFontFamily } from "../lib/signature";
 import { useFontsReady, useQrDataUrl, useStoredImage } from "../lib/hooks";
+import { safeHttpUrl } from "../lib/sanitize";
 
 function InvoiceStamp({
   design,
@@ -90,7 +91,7 @@ export function InvoicePaper({
     : doc.client;
   const qrValue =
     doc.eInvoiceStatus === "validated"
-      ? doc.validationLink.trim()
+      ? safeHttpUrl(doc.validationLink) ?? ""
       : "";
   const qr = useQrDataUrl(qrValue || null);
   const showEInvoiceBlock =

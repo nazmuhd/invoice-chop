@@ -24,6 +24,7 @@ import {
 } from "../lib/format";
 import { downloadBlob } from "../lib/download";
 import { useQrDataUrl } from "../lib/hooks";
+import { safeHttpUrl } from "../lib/sanitize";
 import {
   Badge,
   Button,
@@ -100,8 +101,9 @@ export function EInvoicePanel({
   const [view, setView] = useState<"readiness" | "pack">("readiness");
   const compliance = buildCompliance(profile, doc);
   const pack = buildEInvoicePack(profile, doc);
+  const validationHref = safeHttpUrl(doc.validationLink);
   const qr = useQrDataUrl(
-    doc.eInvoiceStatus === "validated" ? doc.validationLink.trim() || null : null
+    doc.eInvoiceStatus === "validated" ? validationHref : null
   );
 
   useEffect(() => {
@@ -552,9 +554,9 @@ export function EInvoicePanel({
                           Copy IRN
                         </Button>
                       ) : null}
-                      {doc.validationLink ? (
+                      {validationHref ? (
                         <a
-                          href={doc.validationLink}
+                          href={validationHref}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"

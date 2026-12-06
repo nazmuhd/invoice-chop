@@ -12,6 +12,7 @@ import {
   todayISO,
   type TaxBreakdown,
 } from "./format";
+import { safeCsvText } from "./sanitize";
 
 export const DEFAULT_CLASSIFICATION = "022";
 export const DEFAULT_TAX_TYPE = "02";
@@ -880,8 +881,9 @@ export function buildEInvoicePack(
 
 export function packToCsv(pack: EInvoicePack): string {
   const escape = (value: string | number) => {
-    const text = String(value ?? "");
-    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    const text =
+      typeof value === "number" ? String(value) : safeCsvText(String(value ?? ""));
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const header = [
     "line_id",
