@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { useStudio } from "./store";
 import { Header, type Tab } from "./components/Header";
 import { StampStudio } from "./components/StampStudio";
@@ -149,7 +150,7 @@ export default function App() {
             </button>
             <p className="inline-flex items-center gap-1.5">
               <ShieldIcon className="h-3.5 w-3.5" />
-              No data leaves your computer · no login · no watermark
+              Invoice data stays in your browser · no login · no watermark
             </p>
           </div>
         </div>
@@ -175,6 +176,8 @@ export default function App() {
 
       <EInvoicePanel open={packOpen} onClose={() => setPackOpen(false)} />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
+
+      <Analytics />
     </div>
   );
 }

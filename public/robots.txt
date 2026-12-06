@@ -1,0 +1,9 @@
+# https://invoice-chop.vercel.app/robots.txt
+# Invoice & Chop — free Malaysian invoice and company chop generator.
+
+User-agent: *
+Allow: /
+Disallow: /sw.js
+Disallow: /workbox-
+
+Sitemap: https://invoice-chop.vercel.app/sitemap.xml

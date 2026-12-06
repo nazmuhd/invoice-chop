@@ -1,0 +1,7 @@
+Contact: https://github.com/nazmuhd/invoice-chop/issues
+Contact: mailto:muhdnazelimohtat@gmail.com
+Expires: 2027-06-30T23:59:59.000Z
+Preferred-Languages: en, ms
+Canonical: https://invoice-chop.vercel.app/.well-known/security.txt
+Policy: https://github.com/nazmuhd/invoice-chop/blob/main/SECURITY.md
+Acknowledgment: https://github.com/nazmuhd/invoice-chop/graphs/contributors

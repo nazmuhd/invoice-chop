@@ -61,11 +61,13 @@ export function AboutDialog({
                 "Not affiliated with, endorsed by, or certified by LHDN, MyInvois or SSM.",
                 "It does not submit, sign or validate e-Invoices. Submit through the official MyInvois Portal or API.",
                 "The readiness checklist is a completeness aid, not tax, legal or accounting advice.",
-                "No data leaves your computer. Everything stays in this browser.",
+                "Everything stays in this browser: invoice text in localStorage, logos and signatures in IndexedDB.",
+                "No invoice, client or uploaded file is ever sent anywhere. There is no backend.",
+                "The public site counts anonymous page views with Vercel Web Analytics — no cookies, no fingerprinting, never invoice content.",
                 "Fonts are bundled locally — no Google Fonts or font CDN requests.",
                 "Clearing site data also clears saved invoices and clients.",
                 "Export a backup regularly. Browser storage alone is not a substitute for LHDN's record-keeping requirements.",
-                "No login, no tracking and no uploads.",
+                "No login and no accounts.",
               ].map((line) => (
                 <p key={line} className="flex items-start gap-2">
                   <ShieldIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" />
