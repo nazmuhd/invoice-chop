@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malaysia Company Stamp Generator — Sdn Bhd & Enterprise (Invoice Ready)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+  body { font-family: 'Inter', sans-serif; }
+
+  /* Checkerboard for transparency preview */
+  .bg-checkerboard {
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #f3f4f6 25%, transparent 25%), 
+      linear-gradient(-45deg, #f3f4f6 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #f3f4f6 75%), 
+      linear-gradient(-45deg, transparent 75%, #f3f4f6 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+
+  /* Range slider styling */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: #e5e7eb;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1d4ed8;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #1d4ed8; cursor: pointer; border: 2px solid #fff;
+  }
+
+  .ink-swatch {
+    width: 30px; height: 30px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: transform .15s;
+  }
+  .ink-swatch:hover { transform: scale(1.12); }
+  .ink-swatch.active { border-color: #111827; box-shadow: 0 0 0 2px #fff inset; transform: scale(1.08); }
+
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #e5e7eb; background: #fff;
+    cursor: pointer; font-size: 16px; transition: all .15s;
+  }
+  .icon-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+  .icon-btn.active { border-color: #1d4ed8; background: #eff6ff; color: #1d4ed8; }
+
+  .field-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em; color: #6b7280; margin-bottom: 5px; display: block;
+  }
+  .field-input {
+    width: 100%; padding: 8px 12px; border: 1.5px solid #e5e7eb;
+    border-radius: 10px; font-size: 13.5px; transition: border-color .15s;
+    background: #fff;
+  }
+  .field-input:focus { border-color: #1d4ed8; outline: none; box-shadow: 0 0 0 3px rgba(29,78,216,.1); }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+<!-- ============ HEADER ============ -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-blue-700 flex items-center justify-center text-white font-bold text-lg shadow-sm">🇲🇾</div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Malaysia Company Stamp Generator</h1>
+        <p class="text-xs text-slate-500">Sdn Bhd &amp; Enterprise · Invoice-Ready · 300 DPI Transparent PNG</p>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-4 text-xs font-medium text-slate-500">
+      <span>✓ SSM Format Compliant</span>
+      <span>✓ Realistic Ink Texture</span>
+      <span>✓ 100% Client-Side Privacy</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN LAYOUT ============ -->
+<main class="max-w-7xl mx-auto px-4 py-6">
+  <div class="grid lg:grid-cols-12 gap-7">
+
+    <!-- ============ LEFT: CONTROLS (7 COLS) ============ -->
+    <section class="lg:col-span-7 space-y-5">
+
+      <!-- 1. Stamp Shape & Entity Type -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <!-- Entity Type -->
+          <div>
+            <span class="field-label">1. Entity Type</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="tabSdnBhd" onclick="setCompanyType('sdnbhd')"
+                class="rounded-xl border-2 border-blue-600 bg-blue-50/70 p-3 text-left transition">
+                <div class="font-bold text-xs text-slate-900">Sdn Bhd</div>
+                <div class="text-[11px] text-slate-500">Sendirian Berhad</div>
+              </button>
+              <button id="tabEnterprise" onclick="setCompanyType('enterprise')"
+                class="rounded-xl border-2 border-slate-200 bg-white p-3 text-left transition hover:border-blue-300">
+                <div class="font-bold text-xs text-slate-900">Enterprise</div>
+                <div class="text-[11px] text-slate-500">Sole Prop / PLT</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stamp Shape -->
+          <div>
+            <span class="field-label">2. Stamp Shape</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="shapeRect" onclick="setStampShape('rect')"
+                class="rounded-xl border-2 border-blue-600 bg-blue-50/70 p-2.5 text-center transition">
+                <div class="text-sm font-bold leading-none mb-1">▭</div>
+                <div class="font-bold text-[11px] text-slate-900">Invoice Box</div>
+              </button>
+              <button id="shapeRound" onclick="setStampShape('round')"
+                class="rounded-xl border-2 border-slate-200 bg-white p-2.5 text-center transition hover:border-blue-300">
+                <div class="text-sm font-bold leading-none mb-1">◯</div>
+                <div class="font-bold text-[11px] text-slate-900">Round</div>
+              </button>
+              <button id="shapeOval" onclick="setStampShape('oval')"
+                class="rounded-xl border-2 border-slate-200 bg-white p-2.5 text-center transition hover:border-blue-300">
+                <div class="text-sm font-bold leading-none mb-1">⬭</div>
+                <div class="font-bold text-[11px] text-slate-900">Oval</div>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100" id="companyTypeHint">
+          💡 <strong>Invoice Standard:</strong> Rectangular stamps are standard for Malaysian invoices, DOs, and official receipts.
+        </p>
+      </div>
+
+      <!-- 2. Company Details -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="field-label mb-0">3. Company &amp; SSM Details</span>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="autoCaps" checked onchange="render()" class="rounded text-blue-600">
+            Force UPPERCASE
+          </label>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-600 mb-1 block">Registered Company / Business Name</label>
+          <input id="companyName" type="text" value="ACME TECHNOLOGIES SDN. BHD."
+            class="field-input font-semibold" placeholder="e.g. ACME TECHNOLOGIES SDN. BHD."
+            oninput="render()" maxlength="65">
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium text-slate-600 mb-1 block">SSM Label</label>
+            <select id="regLabel" class="field-input" onchange="render()">
+              <option value="Co. Reg. No.:">Co. Reg. No.:</option>
+              <option value="Registration No.:">Registration No.:</option>
+              <option value="No. Pendaftaran:">No. Pendaftaran:</option>
+              <option value="SSM No.:">SSM No.:</option>
+              <option value="">(No Label — Number Only)</option>
+              <option value="Custom…">Custom…</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600 mb-1 block">SSM Registration Number</label>
+            <input id="regNumber" type="text" value="202301234567 (1234567-X)"
+              class="field-input" placeholder="e.g. 202301234567 (1234567-X)"
+              oninput="render()" maxlength="40">
+          </div>
+        </div>
+
+        <div id="customLabelWrap" class="hidden">
+          <label class="text-xs font-medium text-slate-600 mb-1 block">Custom Label Text</label>
+          <input id="customLabel" type="text" value="" class="field-input"
+            placeholder="e.g. Reg. No:" oninput="render()" maxlength="30">
+        </div>
+
+        <!-- Rectangular / Invoice Extra Fields -->
+        <div id="rectFieldsWrap" class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-slate-600 mb-1 block">Address Line 1 (Optional for Invoice)</label>
+              <input id="addrLine1" type="text" value="No. 12, Jalan Teknologi 3/5, Kota Damansara,"
+                class="field-input" placeholder="Street / Building" oninput="render()" maxlength="65">
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600 mb-1 block">Address Line 2 (Postcode, City, State)</label>
+              <input id="addrLine2" type="text" value="47810 Petaling Jaya, Selangor, Malaysia"
+                class="field-input" placeholder="Postcode, City, State" oninput="render()" maxlength="65">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-slate-600 mb-1 block">Tel / Email / TIN (Optional)</label>
+              <input id="contactLine" type="text" value="Tel: +603-7728 1234 | TIN: C25849201090"
+                class="field-input" placeholder="Tel / Email / LHDN TIN" oninput="render()" maxlength="65">
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600 mb-1 block">Invoice Endorsement Header</label>
+              <select id="endorsementText" class="field-input" onchange="render()">
+                <option value="">None (Standard Company Stamp)</option>
+                <option value="FOR AND ON BEHALF OF">FOR AND ON BEHALF OF (Top Header)</option>
+                <option value="ISSUED BY">ISSUED BY (Top Header)</option>
+                <option value="RECEIVED BY">RECEIVED BY (Top Header)</option>
+                <option value="PAID">PAID (Watermark Badge)</option>
+                <option value="CERTIFIED TRUE COPY">CERTIFIED TRUE COPY</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-6 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="showSignLine" onchange="render()" class="rounded text-blue-600">
+              Include Authorised Signature Line inside stamp
+            </label>
+          </div>
+        </div>
+
+        <!-- Round / Oval Specific Controls -->
+        <div id="roundFieldsWrap" class="hidden space-y-4 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <span class="field-label">Font Size <span id="nameSizeVal" class="text-blue-600">9</span></span>
+              <input id="nameSize" type="range" min="6" max="13" value="9" class="w-full" oninput="render()">
+            </div>
+            <div>
+              <span class="field-label">Letter Gap <span id="nameGapVal" class="text-blue-600">3</span></span>
+              <input id="nameGap" type="range" min="0" max="10" value="3" class="w-full" oninput="render()">
+            </div>
+            <div>
+              <span class="field-label">Side Icons</span>
+              <div class="flex items-center gap-1" id="iconPalette">
+                <button class="icon-btn active" data-icon="★" onclick="setIcon(this)">★</button>
+                <button class="icon-btn" data-icon="•" onclick="setIcon(this)">•</button>
+                <button class="icon-btn" data-icon="◆" onclick="setIcon(this)">◆</button>
+                <button class="icon-btn" data-icon="" onclick="setIcon(this)">∅</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Centre Content</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setCenterMode('reg')" id="cmReg"
+                class="rounded-xl border-2 border-blue-600 bg-blue-50/70 p-2.5 text-center text-xs font-semibold transition">
+                SSM No. &amp; Malaysia
+              </button>
+              <button onclick="setCenterMode('logo')" id="cmLogo"
+                class="rounded-xl border-2 border-slate-200 bg-white p-2.5 text-center text-xs font-semibold transition hover:border-blue-300">
+                Company Logo
+              </button>
+              <button onclick="setCenterMode('text')" id="cmText"
+                class="rounded-xl border-2 border-slate-200 bg-white p-2.5 text-center text-xs font-semibold transition hover:border-blue-300">
+                Custom Text
+              </button>
+            </div>
+          </div>
+
+          <div id="centerTextWrap" class="hidden">
+            <label class="text-xs font-medium text-slate-600 mb-1 block">Centre Text (Use | for 2 lines)</label>
+            <input id="centerText" type="text" value="KUALA LUMPUR | MALAYSIA" class="field-input"
+              placeholder="e.g. MALAYSIA" oninput="render()" maxlength="32">
+          </div>
+        </div>
+
+        <!-- Shared Logo Upload (Works for both Rectangular Left-Logo and Round Center-Logo) -->
+        <div id="logoUploadSection" class="pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-700" id="logoSectionTitle">Company Logo (Optional — Left of Text)</span>
+            <button onclick="clearLogo()" id="clearLogoBtn" class="hidden text-xs font-semibold text-red-600 hover:underline">Remove logo</button>
+          </div>
+          <div id="dropZone"
+            class="border-2 border-dashed border-slate-300 rounded-xl p-3.5 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50/40 transition flex items-center justify-center gap-3"
+            onclick="document.getElementById('logoFile').click()">
+            <span class="text-xl">🖼️</span>
+            <div class="text-left">
+              <p class="text-xs font-semibold text-slate-700">Click or drop logo image (PNG / SVG / WEBP)</p>
+              <p class="text-[11px] text-slate-400">Automatically tinted to match your selected stamp ink colour</p>
+            </div>
+            <input id="logoFile" type="file" accept="image/png,image/webp,image/svg+xml,image/jpeg" class="hidden" onchange="handleLogo(this)">
+          </div>
+          <div id="logoTintWrap" class="hidden mt-2 flex items-center gap-2">
+            <input type="checkbox" id="tintLogo" checked onchange="render()" class="rounded text-blue-600">
+            <label for="tintLogo" class="text-xs text-slate-600 cursor-pointer">Monochrome ink-tint logo to match stamp pad colour</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Ink & Realism Controls -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <span class="field-label">4. Ink Pad Colour &amp; Rubber Stamp Realism</span>
+        
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-2.5 flex-wrap" id="inkPalette">
+            <div class="ink-swatch active" title="Official Blue" style="background:#1e3a8a" data-color="#1e3a8a" onclick="setInk(this)"></div>
+            <div class="ink-swatch" title="Royal Blue" style="background:#1d4ed8" data-color="#1d4ed8" onclick="setInk(this)"></div>
+            <div class="ink-swatch" title="Carbon Black" style="background:#111827" data-color="#111827" onclick="setInk(this)"></div>
+            <div class="ink-swatch" title="Crimson Red" style="background:#b91c1c" data-color="#b91c1c" onclick="setInk(this)"></div>
+            <div class="ink-swatch" title="Emerald Green" style="background:#15803d" data-color="#15803d" onclick="setInk(this)"></div>
+            <div class="ink-swatch" title="Deep Purple" style="background:#6d28d9" data-color="#6d28d9" onclick="setInk(this)"></div>
+          </div>
+          <span class="text-xs text-slate-400">Official Blue (#1E3A8A) is standard in MY</span>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <span class="field-label">Border Style</span>
+            <select id="borderStyle" class="field-input text-xs py-1.5" onchange="render()">
+              <option value="double">Double Line (Classic)</option>
+              <option value="single">Single Thick Line</option>
+              <option value="none">No Outer Border (Text Only)</option>
+            </select>
+          </div>
+          <div>
+            <span class="field-label">Ink Distress <span id="distressVal" class="text-blue-600">20%</span></span>
+            <input id="inkDistress" type="range" min="0" max="60" value="20" class="w-full" oninput="render()">
+          </div>
+          <div>
+            <span class="field-label">Stamp Angle <span id="angleVal" class="text-blue-600">-2°</span></span>
+            <input id="stampAngle" type="range" min="-15" max="15" value="-2" class="w-full" oninput="render()">
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ RIGHT: PREVIEW & EXPORT (5 COLS) ============ -->
+    <section class="lg:col-span-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-sm text-slate-900">Live Stamp Preview</h2>
+            <p class="text-[11px] text-slate-400" id="stampSizeLabel">58 × 22 mm (Standard Invoice Rubber Stamp)</p>
+          </div>
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg text-xs font-semibold">
+            <button id="bgCheckBtn" onclick="setPreviewBg('checker')" class="px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-800 transition">Transparent</button>
+            <button id="bgInvBtn" onclick="setPreviewBg('invoice')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">On Invoice</button>
+          </div>
+        </div>
+
+        <!-- Preview Stage -->
+        <div id="previewStage" class="bg-checkerboard rounded-xl border border-slate-200 min-h-[290px] flex items-center justify-center p-4 relative overflow-hidden transition-all">
+          
+          <!-- Mock Invoice Overlay (Hidden by default) -->
+          <div id="mockInvoiceSheet" class="hidden absolute inset-0 bg-white p-6 flex flex-col justify-between pointer-events-none select-none text-slate-700">
+            <div class="border-b border-slate-200 pb-3 flex justify-between items-start">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tax Invoice / E-Invoice</div>
+                <div class="text-sm font-extrabold text-slate-800 mt-0.5">INV-2026-0842</div>
+              </div>
+              <div class="text-right text-[10px] text-slate-500">
+                <div>Date: 05 Dec 2026</div>
+                <div>Terms: Net 30 Days</div>
+              </div>
+            </div>
+            <div class="space-y-1.5 my-auto text-[11px]">
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500">Cloud Infrastructure Advisory &amp; Setup</span>
+                <span class="font-semibold">RM 8,500.00</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500">SST (8%)</span>
+                <span class="font-semibold">RM 680.00</span>
+              </div>
+              <div class="flex justify-between font-bold text-slate-900 pt-1">
+                <span>TOTAL PAYABLE (MYR)</span>
+                <span>RM 9,180.00</span>
+              </div>
+            </div>
+            <div class="pt-4 flex justify-between items-end">
+              <div class="text-[10px] text-slate-400">Computer generated invoice.<br>Valid with authorised company stamp.</div>
+              <div class="w-48 border-t border-slate-400 pt-1 text-center text-[10px] font-semibold text-slate-600">
+                Authorised Signature &amp; Company Stamp
+              </div>
+            </div>
+          </div>
+
+          <canvas id="stampCanvas" class="max-w-full max-h-[260px] object-contain relative z-10 drop-shadow-sm"></canvas>
+        </div>
+
+        <!-- Physical Size Selector -->
+        <div>
+          <span class="field-label">Physical Stamp Size (300 DPI Print &amp; PDF Scale)</span>
+          <div class="grid grid-cols-3 gap-2" id="sizeOptionsWrap">
+            <!-- Populated dynamically based on shape -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2 pt-1">
+          <button onclick="downloadPNG()"
+            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl transition shadow-md shadow-blue-700/20 flex items-center justify-center gap-2 text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Download Transparent PNG (300 DPI)
+          </button>
+          <button onclick="copyToClipboard()" id="copyBtn"
+            class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 text-xs">
+            📋 Copy Stamp Image to Clipboard (Paste straight into Word / PDF / Docs)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   STATE & CONFIG
+   ============================================================ */
+const state = {
+  companyType: 'sdnbhd',
+  stampShape: 'rect',     // 'rect' | 'round' | 'oval'
+  centerMode: 'reg',
+  inkColor: '#1e3a8a',
+  bottomIcon: '★',
+  sizePreset: 0,
+  logoImage: null,
+  previewBg: 'checker'
+};
+
+const SIZE_PRESETS = {
+  rect: [
+    { label: '48 × 18 mm', desc: 'Compact', wMM: 48, hMM: 18 },
+    { label: '58 × 22 mm', desc: 'Invoice Std', wMM: 58, hMM: 22 },
+    { label: '70 × 25 mm', desc: 'Large / TIN', wMM: 70, hMM: 25 }
+  ],
+  round: [
+    { label: '35 mm', desc: 'Small', wMM: 35, hMM: 35 },
+    { label: '40 mm', desc: 'Standard', wMM: 40, hMM: 40 },
+    { label: '45 mm', desc: 'Director', wMM: 45, hMM: 45 }
+  ],
+  oval: [
+    { label: '45 × 30 mm', desc: 'Standard', wMM: 45, hMM: 30 },
+    { label: '55 × 35 mm', desc: 'Large', wMM: 55, hMM: 35 },
+    { label: '60 × 40 mm', desc: 'Corporate', wMM: 60, hMM: 40 }
+  ]
+};
+
+const canvas = document.getElementById('stampCanvas');
+const ctx = canvas.getContext('2d');
+
+/* ============================================================
+   UI SWITCHERS
+   ============================================================ */
+function setCompanyType(type) {
+  state.companyType = type;
+  const sdnTab = document.getElementById('tabSdnBhd');
+  const entTab = document.getElementById('tabEnterprise');
+  const nameInput = document.getElementById('companyName');
+  const regInput = document.getElementById('regNumber');
+
+  if (type === 'sdnbhd') {
+    sdnTab.className = 'rounded-xl border-2 border-blue-600 bg-blue-50/70 p-3 text-left transition';
+    entTab.className = 'rounded-xl border-2 border-slate-200 bg-white p-3 text-left transition hover:border-blue-300';
+    if (nameInput.value === 'ACME ENTERPRISE') nameInput.value = 'ACME TECHNOLOGIES SDN. BHD.';
+    if (regInput.value === '202303123456 (003456789-K)') regInput.value = '202301234567 (1234567-X)';
+  } else {
+    entTab.className = 'rounded-xl border-2 border-blue-600 bg-blue-50/70 p-3 text-left transition';
+    sdnTab.className = 'rounded-xl border-2 border-slate-200 bg-white p-3 text-left transition hover:border-blue-300';
+    if (nameInput.value === 'ACME TECHNOLOGIES SDN. BHD.') nameInput.value = 'ACME ENTERPRISE';
+    if (regInput.value === '202301234567 (1234567-X)') regInput.value = '202303123456 (003456789-K)';
+  }
+  render();
+}
+
+function setStampShape(shape) {
+  state.stampShape = shape;
+  state.sizePreset = shape === 'rect' ? 1 : 1;
+
+  ['rect', 'round', 'oval'].forEach(s => {
+    const el = document.getElementById('shape' + s.charAt(0).toUpperCase() + s.slice(1));
+    el.className = s === shape
+      ? 'rounded-xl border-2 border-blue-600 bg-blue-50/70 p-2.5 text-center transition'
+      : 'rounded-xl border-2 border-slate-200 bg-white p-2.5 text-center transition hover:border-blue-300';
+  });
+
+  const isRect = shape === 'rect';
+  document.getElementById('rectFieldsWrap').classList.toggle('hidden', !isRect);
+  document.getElementById('roundFieldsWrap').classList.toggle('hidden', isRect);
+  document.getElementById('logoSectionTitle').textContent = isRect
+    ? 'Company Logo (Optional — Left of Text)'
+    : 'Company Logo (Used when "Company Logo" centre mode is selected)';
+
+  buildSizeButtons();
+  render();
+}
+
+function buildSizeButtons() {
+  const wrap = document.getElementById('sizeOptionsWrap');
+  const presets = SIZE_PRESETS[state.stampShape];
+  wrap.innerHTML = presets.map((p, idx) => `
+    <button onclick="setSizePreset(${idx})"
+      class="rounded-xl border-2 ${idx === state.sizePreset ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 bg-white hover:border-blue-300'} py-2 px-2 text-center transition">
+      <div class="text-xs font-bold text-slate-900">${p.label}</div>
+      <div class="text-[10px] text-slate-500">${p.desc}</div>
+    </button>
+  `).join('');
+  updateSizeLabel();
+}
+
+function setSizePreset(idx) {
+  state.sizePreset = idx;
+  buildSizeButtons();
+  render();
+}
+
+function updateSizeLabel() {
+  const p = SIZE_PRESETS[state.stampShape][state.sizePreset];
+  document.getElementById('stampSizeLabel').textContent = `${p.label} (${p.desc})`;
+}
+
+function setCenterMode(mode) {
+  state.centerMode = mode;
+  ['cmReg','cmLogo','cmText'].forEach(id => {
+    document.getElementById(id).className = 'rounded-xl border-2 border-slate-200 bg-white p-2.5 text-center text-xs font-semibold transition hover:border-blue-300';
+  });
+  const activeId = mode === 'reg' ? 'cmReg' : mode === 'logo' ? 'cmLogo' : 'cmText';
+  document.getElementById(activeId).className = 'rounded-xl border-2 border-blue-600 bg-blue-50/70 p-2.5 text-center text-xs font-semibold transition';
+  document.getElementById('centerTextWrap').classList.toggle('hidden', mode !== 'text');
+  render();
+}
+
+function setPreviewBg(mode) {
+  state.previewBg = mode;
+  const stage = document.getElementById('previewStage');
+  const inv = document.getElementById('mockInvoiceSheet');
+  const cBtn = document.getElementById('bgCheckBtn');
+  const iBtn = document.getElementById('bgInvBtn');
+
+  if (mode === 'invoice') {
+    stage.classList.remove('bg-checkerboard');
+    stage.classList.add('bg-white');
+    inv.classList.remove('hidden');
+    canvas.style.transform = 'translate(55px, 68px) scale(0.75)';
+    iBtn.className = 'px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-800 transition';
+    cBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+  } else {
+    stage.classList.add('bg-checkerboard');
+    stage.classList.remove('bg-white');
+    inv.classList.add('hidden');
+    canvas.style.transform = 'none';
+    cBtn.className = 'px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-800 transition';
+    iBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+  }
+}
+
+/* ============================================================
+   LOGO UPLOAD & MONOCHROME INK TINTING
+   ============================================================ */
+function handleLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      state.logoImage = img;
+      document.getElementById('clearLogoBtn').classList.remove('hidden');
+      document.getElementById('logoTintWrap').classList.remove('hidden');
+      if (state.stampShape !== 'rect') setCenterMode('logo');
+      render();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearLogo() {
+  state.logoImage = null;
+  document.getElementById('logoFile').value = '';
+  document.getElementById('clearLogoBtn').classList.add('hidden');
+  document.getElementById('logoTintWrap').classList.add('hidden');
+  render();
+}
+
+function getTintedLogo(img, color, w, h) {
+  const off = document.createElement('canvas');
+  off.width = Math.max(1, Math.round(w));
+  off.height = Math.max(1, Math.round(h));
+  const octx = off.getContext('2d');
+  octx.drawImage(img, 0, 0, off.width, off.height);
+
+  if (document.getElementById('tintLogo').checked) {
+    octx.globalCompositeOperation = 'source-in';
+    octx.fillStyle = color;
+    octx.fillRect(0, 0, off.width, off.height);
+  }
+  return off;
+}
+
+const dropZone = document.getElementById('dropZone');
+['dragover','dragenter'].forEach(ev => dropZone.addEventListener(ev, e => {
+  e.preventDefault(); dropZone.classList.add('border-blue-500','bg-blue-50');
+}));
+['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => {
+  e.preventDefault(); dropZone.classList.remove('border-blue-500','bg-blue-50');
+}));
+dropZone.addEventListener('drop', e => {
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  document.getElementById('logoFile').files = e.dataTransfer.files;
+  handleLogo(document.getElementById('logoFile'));
+});
+
+function setIcon(btn) {
+  document.querySelectorAll('#iconPalette .icon-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.bottomIcon = btn.dataset.icon;
+  render();
+}
+
+function setInk(sw) {
+  document.querySelectorAll('#inkPalette .ink-swatch').forEach(s => s.classList.remove('active'));
+  sw.classList.add('active');
+  state.inkColor = sw.dataset.color;
+  render();
+}
+
+/* ============================================================
+   CORE RENDERER (SUPPORTS BOTH PREVIEW & NATIVE 300 DPI EXPORT)
+   ============================================================ */
+function formatText(str) {
+  return document.getElementById('autoCaps').checked ? str.toUpperCase() : str;
+}
+
+function renderToCanvas(targetCanvas, dpi = 300) {
+  const preset = SIZE_PRESETS[state.stampShape][state.sizePreset];
+  const padMM = 6; // extra padding for rotation bounding box
+  const rawW = Math.round(((preset.wMM + padMM * 2) / 25.4) * dpi);
+  const rawH = Math.round(((preset.hMM + padMM * 2) / 25.4) * dpi);
+
+  targetCanvas.width = rawW;
+  targetCanvas.height = rawH;
+  const tctx = targetCanvas.getContext('2d');
+  tctx.clearRect(0, 0, rawW, rawH);
+
+  // Offscreen unrotated stamp buffer
+  const buf = document.createElement('canvas');
+  buf.width = rawW;
+  buf.height = rawH;
+  const bctx = buf.getContext('2d');
+
+  const stampW = (preset.wMM / 25.4) * dpi;
+  const stampH = (preset.hMM / 25.4) * dpi;
+  const cx = rawW / 2;
+  const cy = rawH / 2;
+  const ink = state.inkColor;
+  const borderStyle = document.getElementById('borderStyle').value;
+
+  bctx.strokeStyle = ink;
+  bctx.fillStyle = ink;
+
+  if (state.stampShape === 'rect') {
+    drawRectangularStamp(bctx, cx, cy, stampW, stampH, ink, borderStyle);
+  } else {
+    drawRoundOrOvalStamp(bctx, cx, cy, stampW, stampH, ink, borderStyle);
+  }
+
+  // Apply realistic rubber stamp ink distress
+  const distress = parseInt(document.getElementById('inkDistress').value);
+  if (distress > 0) {
+    applyInkDistress(bctx, rawW, rawH, distress / 100);
+  }
+
+  // Apply rotation angle onto targetCanvas
+  const angleDeg = parseInt(document.getElementById('stampAngle').value);
+  tctx.save();
+  tctx.translate(cx, cy);
+  tctx.rotate((angleDeg * Math.PI) / 180);
+  tctx.drawImage(buf, -cx, -cy);
+  tctx.restore();
+}
+
+function drawRectangularStamp(c, cx, cy, w, h, ink, borderStyle) {
+  const x = cx - w / 2;
+  const y = cy - h / 2;
+  const lw = Math.max(2, h * 0.016);
+  const r = h * 0.04;
+
+  // Borders
+  if (borderStyle !== 'none') {
+    c.lineWidth = lw;
+    roundRect(c, x, y, w, h, r);
+    c.stroke();
+
+    if (borderStyle === 'double') {
+      const inset = lw * 2.1;
+      c.lineWidth = lw * 0.5;
+      roundRect(c, x + inset, y + inset, w - inset * 2, h - inset * 2, Math.max(1, r - inset));
+      c.stroke();
+    }
+  }
+
+  const padX = w * 0.045;
+  const padY = h * 0.09;
+  let contentX = x + padX;
+  let contentW = w - padX * 2;
+
+  // Optional Left Logo
+  if (state.logoImage) {
+    const logoBox = h - padY * 2.4;
+    const ratio = Math.min(logoBox / state.logoImage.width, logoBox / state.logoImage.height);
+    const dw = state.logoImage.width * ratio;
+    const dh = state.logoImage.height * ratio;
+    const tinted = getTintedLogo(state.logoImage, ink, dw, dh);
+    c.drawImage(tinted, contentX, cy - dh / 2, dw, dh);
+    contentX += dw + padX * 0.7;
+    contentW -= (dw + padX * 0.7);
+  }
+
+  // Gather lines
+  const endorsement = document.getElementById('endorsementText').value;
+  const name = formatText(document.getElementById('companyName').value.trim());
+  const labelVal = document.getElementById('regLabel').value === 'Custom…'
+    ? document.getElementById('customLabel').value.trim()
+    : document.getElementById('regLabel').value;
+  const regNum = formatText(document.getElementById('regNumber').value.trim());
+  const regFull = [labelVal, regNum].filter(Boolean).join(' ');
+  const addr1 = formatText(document.getElementById('addrLine1').value.trim());
+  const addr2 = formatText(document.getElementById('addrLine2').value.trim());
+  const contact = formatText(document.getElementById('contactLine').value.trim());
+  const showSign = document.getElementById('showSignLine').checked;
+
+  const lines = [];
+  if (endorsement && endorsement !== 'PAID') {
+    lines.push({ text: endorsement, weight: '700', scale: 0.72, isHeader: true });
+  }
+  if (name) lines.push({ text: name, weight: '800', scale: 1.15 });
+  if (regFull) lines.push({ text: regFull, weight: '700', scale: 0.85 });
+  if (addr1) lines.push({ text: addr1, weight: '500', scale: 0.74 });
+  if (addr2) lines.push({ text: addr2, weight: '500', scale: 0.74 });
+  if (contact) lines.push({ text: contact, weight: '600', scale: 0.72 });
+
+  const textCenterX = contentX + contentW / 2;
+  const availH = h - padY * 2;
+  const signSpace = showSign ? availH * 0.28 : 0;
+  const textAreaH = availH - signSpace;
+
+  const totalWeight = lines.reduce((acc, l) => acc + l.scale, 0) || 1;
+  const baseFontSize = Math.min(h * 0.145, (textAreaH / totalWeight) * 0.84);
+
+  let curY = y + padY + (showSign ? 0 : (textAreaH - totalWeight * baseFontSize * 1.15) / 2);
+
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+
+  lines.forEach(line => {
+    const lineH = baseFontSize * line.scale * 1.15;
+    let fs = baseFontSize * line.scale;
+    c.font = `${line.weight} ${fs}px Inter, Arial, sans-serif`;
+
+    // Auto-shrink width so long company names never touch borders
+    const measured = c.measureText(line.text).width;
+    if (measured > contentW * 0.96) {
+      fs = fs * ((contentW * 0.96) / measured);
+      c.font = `${line.weight} ${fs}px Inter, Arial, sans-serif`;
+    }
+
+    c.fillText(line.text, textCenterX, curY + lineH / 2);
+    curY += lineH;
+  });
+
+  // Optional Signature Line at bottom
+  if (showSign) {
+    const lineY = y + h - padY * 1.55;
+    const sigW = contentW * 0.65;
+    c.lineWidth = Math.max(1, lw * 0.45);
+    c.beginPath();
+    c.moveTo(textCenterX - sigW / 2, lineY);
+    c.lineTo(textCenterX + sigW / 2, lineY);
+    c.stroke();
+
+    c.font = `600 ${baseFontSize * 0.65}px Inter, Arial, sans-serif`;
+    c.fillText('Authorised Signature', textCenterX, lineY + baseFontSize * 0.55);
+  }
+
+  // Optional PAID diagonal badge
+  if (endorsement === 'PAID') {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(-0.18);
+    c.strokeStyle = ink;
+    c.lineWidth = lw * 1.2;
+    const bw = w * 0.36, bh = h * 0.36;
+    c.strokeRect(-bw / 2, -bh / 2, bw, bh);
+    c.font = `800 ${bh * 0.62}px Inter, Arial, sans-serif`;
+    c.fillText('PAID', 0, 2);
+    c.restore();
+  }
+}
+
+function drawRoundOrOvalStamp(c, cx, cy, w, h, ink, borderStyle) {
+  const rx = w / 2;
+  const ry = h / 2;
+  const lw = Math.max(2, Math.min(w, h) * 0.016);
+
+  if (borderStyle !== 'none') {
+    c.lineWidth = lw;
+    c.beginPath();
+    c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    c.stroke();
+
+    if (borderStyle === 'double') {
+      c.lineWidth = lw * 0.45;
+      c.beginPath();
+      c.ellipse(cx, cy, rx - lw * 1.6, ry - lw * 1.6, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+
+    // Inner ring
+    const insetInner = lw * 6.8;
+    c.lineWidth = lw * 0.35;
+    c.beginPath();
+    c.ellipse(cx, cy, rx - insetInner, ry - insetInner, 0, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  const name = formatText(document.getElementById('companyName').value.trim());
+  const labelVal = document.getElementById('regLabel').value === 'Custom…'
+    ? document.getElementById('customLabel').value.trim()
+    : document.getElementById('regLabel').value;
+  const regNum = formatText(document.getElementById('regNumber').value.trim());
+  const bottomStr = [labelVal, regNum].filter(Boolean).join(' ');
+
+  const sizeSlider = parseInt(document.getElementById('nameSize').value);
+  const gapSlider = parseInt(document.getElementById('nameGap').value);
+  const scaleFactor = Math.min(w, h) / 400;
+
+  const trackRx = rx - lw * 4.2;
+  const trackRy = ry - lw * 4.2;
+
+  if (name) {
+    drawEllipseText(c, name, cx, cy, trackRx, trackRy, -Math.PI / 2, true, {
+      size: sizeSlider * scaleFactor * 1.85,
+      weight: '800',
+      gap: gapSlider * scaleFactor * 0.9,
+      color: ink
+    });
+  }
+
+  if (bottomStr) {
+    drawEllipseText(c, bottomStr, cx, cy, trackRx, trackRy, Math.PI / 2, false, {
+      size: Math.max(7, sizeSlider * 0.78) * scaleFactor * 1.75,
+      weight: '700',
+      gap: 1.5 * scaleFactor,
+      color: ink
+    });
+  }
+
+  // Side Separator Icons
+  if (state.bottomIcon) {
+    const iconFs = Math.round(scaleFactor * 22);
+    c.font = `${iconFs}px serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(state.bottomIcon, cx - trackRx, cy);
+    c.fillText(state.bottomIcon, cx + trackRx, cy);
+  }
+
+  // Centre Content
+  const innerRx = rx - lw * 7.5;
+  const innerRy = ry - lw * 7.5;
+
+  if (state.centerMode === 'reg') {
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    let fs = scaleFactor * 20;
+    c.font = `800 ${fs}px Inter, Arial, sans-serif`;
+    const mainReg = regNum || '202301234567';
+    if (c.measureText(mainReg).width > innerRx * 1.8) {
+      fs *= (innerRx * 1.8) / c.measureText(mainReg).width;
+      c.font = `800 ${fs}px Inter, Arial, sans-serif`;
+    }
+    c.fillText(mainReg, cx, cy - fs * 0.45);
+
+    const subFs = scaleFactor * 13;
+    c.font = `700 ${subFs}px Inter, Arial, sans-serif`;
+    c.fillText('MALAYSIA', cx, cy + subFs * 0.95);
+
+  } else if (state.centerMode === 'text') {
+    const rawTxt = formatText(document.getElementById('centerText').value.trim());
+    const parts = rawTxt.split('|').map(s => s.trim()).filter(Boolean);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    parts.forEach((p, idx) => {
+      let fs = scaleFactor * (parts.length > 1 ? 16 : 20);
+      c.font = `800 ${fs}px Inter, Arial, sans-serif`;
+      if (c.measureText(p).width > innerRx * 1.8) {
+        fs *= (innerRx * 1.8) / c.measureText(p).width;
+        c.font = `800 ${fs}px Inter, Arial, sans-serif`;
+      }
+      const offsetY = parts.length > 1 ? (idx === 0 ? -fs * 0.7 : fs * 0.7) : 0;
+      c.fillText(p, cx, cy + offsetY);
+    });
+
+  } else if (state.centerMode === 'logo' && state.logoImage) {
+    const maxW = innerRx * 1.5;
+    const maxH = innerRy * 1.5;
+    const ratio = Math.min(maxW / state.logoImage.width, maxH / state.logoImage.height);
+    const dw = state.logoImage.width * ratio;
+    const dh = state.logoImage.height * ratio;
+    const tinted = getTintedLogo(state.logoImage, ink, dw, dh);
+    c.drawImage(tinted, cx - dw / 2, cy - dh / 2, dw, dh);
+  }
+}
+
+function drawEllipseText(c, text, cx, cy, rx, ry, centerAngle, topSide, opts) {
+  c.save();
+  c.fillStyle = opts.color;
+  c.font = `${opts.weight} ${opts.size}px Inter, Arial, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+
+  const chars = [...text];
+  const avgR = (rx + ry) / 2;
+  let charWidths = chars.map(ch => c.measureText(ch).width);
+  let totalWidth = charWidths.reduce((a, b) => a + b, 0) + opts.gap * (chars.length - 1);
+
+  // Auto-scale font down if arc exceeds 155 degrees
+  const maxArcLen = avgR * (Math.PI * 0.86);
+  if (totalWidth > maxArcLen) {
+    const scale = maxArcLen / totalWidth;
+    c.font = `${opts.weight} ${opts.size * scale}px Inter, Arial, sans-serif`;
+    charWidths = chars.map(ch => c.measureText(ch).width);
+    totalWidth = charWidths.reduce((a, b) => a + b, 0) + (opts.gap * scale) * (chars.length - 1);
+  }
+
+  const totalAngle = totalWidth / avgR;
+  let angle = topSide ? centerAngle - totalAngle / 2 : centerAngle + totalAngle / 2;
+
+  for (let i = 0; i < chars.length; i++) {
+    const cw = charWidths[i];
+    const step = (cw + opts.gap) / avgR;
+    const charAngle = topSide ? angle + (cw / 2) / avgR : angle - (cw / 2) / avgR;
+
+    const x = cx + rx * Math.cos(charAngle);
+    const y = cy + ry * Math.sin(charAngle);
+
+    // Tangent angle on ellipse
+    const dx = -rx * Math.sin(charAngle);
+    const dy = ry * Math.cos(charAngle);
+    const tangent = Math.atan2(dy, dx);
+
+    c.save();
+    c.translate(x, y);
+    c.rotate(topSide ? tangent : tangent + Math.PI);
+    c.fillText(chars[i], 0, 0);
+    c.restore();
+
+    angle += topSide ? step : -step;
+  }
+  c.restore();
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+/* ============================================================
+   REALISTIC RUBBER INK DISTRESS FILTER
+   ============================================================ */
+function applyInkDistress(c, w, h, intensity) {
+  const imgData = c.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  // Deterministic pseudo-random seed so preview doesn't flicker wildly
+  let seed = 4219;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] > 0) {
+      const n = rand();
+      if (n < intensity * 0.35) {
+        data[i + 3] = Math.round(data[i + 3] * (0.25 + rand() * 0.5));
+      }
+    }
+  }
+  c.putImageData(imgData, 0, 0);
+}
+
+/* ============================================================
+   LIVE RENDER & EXPORT
+   ============================================================ */
+function render() {
+  if (document.getElementById('nameSizeVal')) {
+    document.getElementById('nameSizeVal').textContent = document.getElementById('nameSize').value;
+    document.getElementById('nameGapVal').textContent = document.getElementById('nameGap').value;
+  }
+  document.getElementById('distressVal').textContent = document.getElementById('inkDistress').value + '%';
+  document.getElementById('angleVal').textContent = document.getElementById('stampAngle').value + '°';
+
+  const labelSel = document.getElementById('regLabel');
+  document.getElementById('customLabelWrap').classList.toggle('hidden', labelSel.value !== 'Custom…');
+
+  renderToCanvas(canvas, 220); // Crisp screen preview DPI
+}
+
+function downloadPNG() {
+  const exportCanvas = document.createElement('canvas');
+  renderToCanvas(exportCanvas, 300); // True 300 DPI print/invoice export
+
+  const preset = SIZE_PRESETS[state.stampShape][state.sizePreset];
+  const cleanName = (document.getElementById('companyName').value || 'company')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+  exportCanvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${cleanName}-stamp-${state.stampShape}-${preset.wMM}x${preset.hMM}mm.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
+async function copyToClipboard() {
+  const exportCanvas = document.createElement('canvas');
+  renderToCanvas(exportCanvas, 300);
+
+  exportCanvas.toBlob(async blob => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      const btn = document.getElementById('copyBtn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✅ Copied! Press Ctrl+V inside your Invoice / Document';
+      btn.classList.add('bg-emerald-50', 'text-emerald-700');
+      setTimeout(() => {
+        btn.innerHTML = orig;
+        btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+      }, 2500);
+    } catch (err) {
+      alert('Clipboard copy requires HTTPS or localhost. Use the Download PNG button instead.');
+    }
+  }, 'image/png');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildSizeButtons();
+  render();
+});
+</script>
+</body>
+</html>

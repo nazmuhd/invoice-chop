@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malaysia Invoice & E-Invoice Generator — Sdn Bhd & Enterprise</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+  body { font-family: 'Inter', sans-serif; }
+  .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  .field-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em; color: #64748b; margin-bottom: 4px; display: block;
+  }
+  .field-input {
+    width: 100%; padding: 7px 10px; border: 1.5px solid #e2e8f0;
+    border-radius: 8px; font-size: 13px; transition: border-color .15s;
+    background: #fff; color: #0f172a;
+  }
+  .field-input:focus { border-color: #1d4ed8; outline: none; box-shadow: 0 0 0 3px rgba(29,78,216,.1); }
+
+  /* A4 Paper Aspect Ratio Preview */
+  #invoicePaper {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12);
+    margin: 0 auto;
+    padding: 14mm 16mm;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  @media screen and (max-width: 1280px) {
+    #paperScaler {
+      overflow-x: auto;
+      padding-bottom: 1rem;
+    }
+  }
+
+  /* Clean A4 Print Styling */
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff !important; margin: 0; padding: 0; }
+    .no-print { display: none !important; }
+    #mainGrid { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    #previewCol { width: 100% !important; padding: 0 !important; }
+    #paperScaler { overflow: visible !important; padding: 0 !important; }
+    #invoicePaper {
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 210mm !important;
+      min-height: 297mm !important;
+      padding: 14mm 16mm !important;
+    }
+  }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<!-- ============ TOP BAR ============ -->
+<header class="no-print bg-white border-b border-slate-200 sticky top-0 z-50">
+  <div class="max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white font-bold text-base shadow-sm">🇲🇾</div>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight text-slate-900">Malaysia Invoice Generator</h1>
+        <p class="text-[11px] text-slate-500">Sdn Bhd &amp; Enterprise · SST / TIN Ready · Built-in Company Stamp</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="saveProfile()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+        💾 Save My Company Profile
+      </button>
+      <button onclick="newInvoiceNumber()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+        🔄 Next Inv #
+      </button>
+      <button onclick="exportJSON()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+        ⬇ JSON Backup
+      </button>
+      <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+        🖨️ Print / Save A4 PDF
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN WORKSPACE ============ -->
+<main id="mainGrid" class="max-w-[1600px] mx-auto px-4 py-6 grid xl:grid-cols-12 gap-6 items-start">
+
+  <!-- ============ LEFT: EDITOR PANEL (5 COLS) ============ -->
+  <section class="no-print xl:col-span-5 space-y-4">
+
+    <!-- 1. Document Type & Theme -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="field-label mb-0">1. Document Setup</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] text-slate-400">Accent:</span>
+          <button onclick="setTheme('#1e3a8a')" class="w-5 h-5 rounded-full bg-[#1e3a8a] border border-white ring-1 ring-slate-300"></button>
+          <button onclick="setTheme('#0f766e')" class="w-5 h-5 rounded-full bg-[#0f766e] border border-white ring-1 ring-slate-300"></button>
+          <button onclick="setTheme('#111827')" class="w-5 h-5 rounded-full bg-[#111827] border border-white ring-1 ring-slate-300"></button>
+          <button onclick="setTheme('#b91c1c')" class="w-5 h-5 rounded-full bg-[#b91c1c] border border-white ring-1 ring-slate-300"></button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Document Title</label>
+          <select id="docTitle" class="field-input mt-1" onchange="render()">
+            <option value="INVOICE">INVOICE</option>
+            <option value="TAX INVOICE">TAX INVOICE</option>
+            <option value="PROFORMA INVOICE">PROFORMA INVOICE</option>
+            <option value="QUOTATION">QUOTATION</option>
+            <option value="OFFICIAL RECEIPT">OFFICIAL RECEIPT</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Invoice No.</label>
+          <input id="invNumber" type="text" value="INV-2026-001" class="field-input mt-1 font-mono-num" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Currency</label>
+          <select id="currency" class="field-input mt-1" onchange="render()">
+            <option value="RM">MYR (RM)</option>
+            <option value="SGD">SGD (S$)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Issue Date</label>
+          <input id="invDate" type="date" class="field-input mt-1" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Due Date</label>
+          <input id="dueDate" type="date" class="field-input mt-1" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Payment Terms</label>
+          <select id="payTerms" class="field-input mt-1" onchange="render()">
+            <option value="Due on Receipt">Due on Receipt</option>
+            <option value="Net 7 Days">Net 7 Days</option>
+            <option value="Net 14 Days">Net 14 Days</option>
+            <option value="Net 30 Days" selected>Net 30 Days</option>
+            <option value="50% Deposit, 50% Delivery">50% Deposit</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Your Company Details (Supplier) -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="field-label mb-0">2. Your Business Details (Supplier)</span>
+        <label class="text-[11px] text-blue-700 font-semibold cursor-pointer hover:underline">
+          + Upload Logo
+          <input type="file" accept="image/*" class="hidden" onchange="handleHeaderLogo(this)">
+        </label>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Company / Enterprise Name</label>
+          <input id="fromName" type="text" value="ACME TECHNOLOGIES SDN. BHD." class="field-input mt-1 font-semibold" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">SSM Registration No.</label>
+          <input id="fromSSM" type="text" value="202301234567 (1234567-X)" class="field-input mt-1" oninput="render()">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">LHDN TIN (Optional)</label>
+          <input id="fromTIN" type="text" value="C25849201090" class="field-input mt-1" placeholder="e.g. C25849201090" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">SST Reg. No. (Optional)</label>
+          <input id="fromSST" type="text" value="W10-2308-32000145" class="field-input mt-1" placeholder="e.g. W10-2308-..." oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">MSIC Code (Optional)</label>
+          <input id="fromMSIC" type="text" value="62010" class="field-input mt-1" placeholder="e.g. 62010" oninput="render()">
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-semibold text-slate-600">Business Address</label>
+        <textarea id="fromAddress" rows="2" class="field-input mt-1" oninput="render()">No. 12, Jalan Teknologi 3/5, Kota Damansara,
+47810 Petaling Jaya, Selangor, Malaysia</textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Phone / WhatsApp</label>
+          <input id="fromPhone" type="text" value="+603-7728 1234" class="field-input mt-1" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Email / Website</label>
+          <input id="fromEmail" type="text" value="billing@acmetech.com.my" class="field-input mt-1" oninput="render()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Client Details (Bill To) -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <span class="field-label mb-0">3. Bill To (Customer / Client)</span>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Client Company / Name</label>
+          <input id="toName" type="text" value="GLOBAL VENTURES MALAYSIA SDN. BHD." class="field-input mt-1 font-semibold" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Client SSM / TIN (Optional)</label>
+          <input id="toReg" type="text" value="SSM: 201901004321 (1313648-V)" class="field-input mt-1" oninput="render()">
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] font-semibold text-slate-600">Client Address</label>
+        <textarea id="toAddress" rows="2" class="field-input mt-1" oninput="render()">Level 24, Menara Maxis, Kuala Lumpur City Centre,
+50088 Kuala Lumpur, Malaysia</textarea>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Attention To (PIC)</label>
+          <input id="toPIC" type="text" value="Accounts Payable / Encik Ahmad" class="field-input mt-1" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">PO / Reference No.</label>
+          <input id="poNumber" type="text" value="PO-GV-2026-119" class="field-input mt-1" oninput="render()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Line Items & SST -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="field-label mb-0">4. Line Items &amp; Tax (SST)</span>
+        <button onclick="addItem()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+          + Add Item
+        </button>
+      </div>
+
+      <div id="itemsContainer" class="space-y-2.5">
+        <!-- Dynamic item rows injected here -->
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">SST Rate (%)</label>
+          <select id="sstRate" class="field-input mt-1" onchange="render()">
+            <option value="0">0% (No SST / Exempt)</option>
+            <option value="6">6% (F&amp;B / Logistics / Telco)</option>
+            <option value="8" selected>8% (Standard Service Tax)</option>
+            <option value="10">10% (Sales Tax)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Discount (RM)</label>
+          <input id="discountAmt" type="number" min="0" step="0.01" value="0" class="field-input mt-1 font-mono-num" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Shipping / Misc (RM)</label>
+          <input id="shippingAmt" type="number" min="0" step="0.01" value="0" class="field-input mt-1 font-mono-num" oninput="render()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Bank Payment & Company Stamp -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <span class="field-label mb-0">5. Payment Details &amp; Official Company Stamp</span>
+
+      <div class="grid sm:grid-cols-3 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Bank Name</label>
+          <select id="bankName" class="field-input mt-1" onchange="render()">
+            <option value="Maybank Islamic Berhad">Maybank Islamic</option>
+            <option value="Malayan Banking Berhad (Maybank)">Maybank</option>
+            <option value="CIMB Bank Berhad">CIMB Bank</option>
+            <option value="Public Bank Berhad">Public Bank</option>
+            <option value="RHB Bank Berhad">RHB Bank</option>
+            <option value="Hong Leong Bank Berhad">Hong Leong Bank</option>
+            <option value="AmBank (M) Berhad">AmBank</option>
+            <option value="Bank Islam Malaysia Berhad">Bank Islam</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Account Number</label>
+          <input id="bankAcc" type="text" value="5641 2890 4412" class="field-input mt-1 font-mono-num" oninput="render()">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600">Account Holder</label>
+          <input id="bankHolder" type="text" value="ACME TECHNOLOGIES SDN. BHD." class="field-input mt-1" oninput="render()">
+        </div>
+      </div>
+
+      <!-- Stamp Controls -->
+      <div class="pt-2 border-t border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" id="enableStamp" checked onchange="render()" class="rounded text-blue-600">
+            Stamp Invoice with Official Company Chop
+          </label>
+          <label class="text-[11px] text-blue-700 font-semibold cursor-pointer hover:underline">
+            Upload Custom PNG Stamp
+            <input type="file" accept="image/*" class="hidden" onchange="handleCustomStamp(this)">
+          </label>
+        </div>
+
+        <div id="stampSubControls" class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Stamp Style</label>
+            <select id="stampStyle" class="field-input mt-1 py-1 text-xs" onchange="render()">
+              <option value="rect">Invoice Box (Rect)</option>
+              <option value="round">Round Official Seal</option>
+              <option value="custom" id="customStampOpt" disabled>Uploaded PNG</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Ink Colour</label>
+            <select id="stampInk" class="field-input mt-1 py-1 text-xs" onchange="render()">
+              <option value="#1e3a8a">Official Blue</option>
+              <option value="#111827">Carbon Black</option>
+              <option value="#b91c1c">Crimson Red</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Tilt Angle</label>
+            <input id="stampTilt" type="range" min="-15" max="15" value="-3" class="w-full mt-2.5" oninput="render()">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-semibold text-slate-600">Notes / Terms &amp; Conditions</label>
+        <textarea id="invNotes" rows="2" class="field-input mt-1 text-xs" oninput="render()">1. All cheques should be crossed and made payable to ACME TECHNOLOGIES SDN. BHD.
+2. Please email payment advice to billing@acmetech.com.my quoting the Invoice Number.</textarea>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ RIGHT: A4 LIVE INVOICE SHEET (7 COLS) ============ -->
+  <section id="previewCol" class="xl:col-span-7">
+    <div id="paperScaler">
+      <div id="invoicePaper" class="flex flex-col justify-between text-slate-800">
+        
+        <!-- TOP SECTION -->
+        <div>
+          <!-- Header Row -->
+          <div class="flex justify-between items-start gap-6 pb-5 border-b-2" id="paperHeaderBorder" style="border-color:#1e3a8a;">
+            <div class="flex items-start gap-3.5 max-w-[62%]">
+              <img id="paperHeaderLogo" src="" alt="" class="hidden h-14 w-auto object-contain rounded">
+              <div>
+                <h2 id="pFromName" class="text-lg font-extrabold tracking-tight text-slate-900 leading-snug">ACME TECHNOLOGIES SDN. BHD.</h2>
+                <p id="pFromRegLine" class="text-[11px] font-semibold text-slate-600 mt-0.5">Co. Reg. No.: 202301234567 (1234567-X)</p>
+                <p id="pFromTaxLine" class="text-[10.5px] font-medium text-slate-500 mt-0.5">TIN: C25849201090 · SST: W10-2308-32000145 · MSIC: 62010</p>
+                <p id="pFromAddress" class="text-[11px] text-slate-600 whitespace-pre-line mt-1.5 leading-relaxed"></p>
+                <p id="pFromContact" class="text-[11px] text-slate-600 mt-0.5"></p>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div id="pDocTitle" class="text-2xl font-extrabold tracking-tight uppercase" style="color:#1e3a8a;">INVOICE</div>
+              <table class="mt-2.5 text-xs ml-auto border-collapse">
+                <tr>
+                  <td class="text-slate-400 font-medium pr-3 py-0.5">Invoice No:</td>
+                  <td id="pInvNumber" class="font-bold font-mono-num text-slate-900 py-0.5">INV-2026-001</td>
+                </tr>
+                <tr>
+                  <td class="text-slate-400 font-medium pr-3 py-0.5">Issue Date:</td>
+                  <td id="pInvDate" class="font-semibold text-slate-800 py-0.5">05 Dec 2026</td>
+                </tr>
+                <tr>
+                  <td class="text-slate-400 font-medium pr-3 py-0.5">Due Date:</td>
+                  <td id="pDueDate" class="font-semibold text-slate-800 py-0.5">04 Jan 2027</td>
+                </tr>
+                <tr>
+                  <td class="text-slate-400 font-medium pr-3 py-0.5">Terms:</td>
+                  <td id="pPayTerms" class="font-semibold text-slate-800 py-0.5">Net 30 Days</td>
+                </tr>
+                <tr id="pPoRow">
+                  <td class="text-slate-400 font-medium pr-3 py-0.5">PO / Ref:</td>
+                  <td id="pPoNumber" class="font-semibold text-slate-800 py-0.5">PO-GV-2026-119</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bill To Section -->
+          <div class="grid grid-cols-12 gap-4 py-4">
+            <div class="col-span-8 bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Bill To</div>
+              <div id="pToName" class="text-sm font-extrabold text-slate-900">GLOBAL VENTURES MALAYSIA SDN. BHD.</div>
+              <div id="pToReg" class="text-[11px] font-semibold text-slate-600 mt-0.5">SSM: 201901004321 (1313648-V)</div>
+              <div id="pToAddress" class="text-[11px] text-slate-600 whitespace-pre-line mt-1 leading-relaxed"></div>
+              <div id="pToPIC" class="text-[11px] font-medium text-slate-700 mt-1.5">Attn: Accounts Payable / Encik Ahmad</div>
+            </div>
+            <div class="col-span-4 bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 flex flex-col justify-center text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Amount Due</div>
+              <div id="pHeroTotal" class="text-xl font-extrabold font-mono-num mt-1" style="color:#1e3a8a;">RM 0.00</div>
+              <div class="text-[10px] text-slate-500 mt-1" id="pHeroDueNote">Payable by 04 Jan 2027</div>
+            </div>
+          </div>
+
+          <!-- Line Items Table -->
+          <table class="w-full text-left border-collapse mt-1">
+            <thead>
+              <tr id="pTableHead" class="text-white text-[11px] uppercase tracking-wider" style="background-color:#1e3a8a;">
+                <th class="py-2 px-3 rounded-tl-lg w-10 text-center">#</th>
+                <th class="py-2 px-3">Description</th>
+                <th class="py-2 px-3 text-right w-16">Qty</th>
+                <th class="py-2 px-3 text-right w-28">Unit Price</th>
+                <th class="py-2 px-3 rounded-tr-lg text-right w-32">Amount (<span class="pCurr">RM</span>)</th>
+              </tr>
+            </thead>
+            <tbody id="pItemsBody" class="divide-y divide-slate-200 text-xs">
+              <!-- Rendered rows -->
+            </tbody>
+          </table>
+
+          <!-- Totals Block -->
+          <div class="flex justify-end mt-4">
+            <div class="w-72 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Subtotal</span>
+                <span id="pSubtotal" class="font-mono-num font-semibold">RM 0.00</span>
+              </div>
+              <div id="pDiscountRow" class="hidden flex justify-between text-emerald-700">
+                <span>Discount</span>
+                <span id="pDiscount" class="font-mono-num font-semibold">- RM 0.00</span>
+              </div>
+              <div id="pShippingRow" class="hidden flex justify-between text-slate-600">
+                <span>Shipping / Handling</span>
+                <span id="pShipping" class="font-mono-num font-semibold">RM 0.00</span>
+              </div>
+              <div id="pSstRow" class="flex justify-between text-slate-600">
+                <span id="pSstLabel">SST (8%)</span>
+                <span id="pSst" class="font-mono-num font-semibold">RM 0.00</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t-2 border-slate-800 text-sm font-extrabold text-slate-900">
+                <span>TOTAL (<span class="pCurr">RM</span>)</span>
+                <span id="pGrandTotal" class="font-mono-num text-base" style="color:#1e3a8a;">RM 0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM SECTION: PAYMENT, NOTES & STAMP -->
+        <div class="pt-6 mt-6 border-t border-slate-200">
+          <div class="grid grid-cols-12 gap-4 items-end">
+            
+            <!-- Bank & Notes (7 Cols) -->
+            <div class="col-span-7 space-y-3">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Remittance / Bank Transfer Details</div>
+                <div class="text-xs font-bold text-slate-900" id="pBankName">Maybank Islamic Berhad</div>
+                <div class="text-xs font-mono-num font-bold text-blue-800 mt-0.5" id="pBankAcc">Account No: 5641 2890 4412</div>
+                <div class="text-[11px] text-slate-600 mt-0.5" id="pBankHolder">Account Name: ACME TECHNOLOGIES SDN. BHD.</div>
+              </div>
+
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Terms &amp; Notes</div>
+                <p id="pInvNotes" class="text-[10.5px] text-slate-500 whitespace-pre-line leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Authorised Stamp & Signature (5 Cols) -->
+            <div class="col-span-5 text-center relative">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">For &amp; On Behalf Of</div>
+              <div id="pSignCompany" class="text-[11px] font-extrabold text-slate-800">ACME TECHNOLOGIES SDN. BHD.</div>
+              
+              <!-- Stamp Canvas Container -->
+              <div class="h-28 flex items-center justify-center relative my-1">
+                <canvas id="invoiceStampCanvas" class="max-h-28 max-w-full object-contain"></canvas>
+              </div>
+
+              <div class="border-t border-slate-400 pt-1 mx-4 text-[10.5px] font-semibold text-slate-600">
+                Authorised Signature &amp; Company Stamp
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+let themeColor = '#1e3a8a';
+let headerLogoImg = null;
+let customStampImg = null;
+
+let items = [
+  { desc: 'Cloud Architecture & Enterprise Migration Advisory', qty: 1, price: 6500.00 },
+  { desc: 'Custom API Integration & Security Hardening (Monthly Retainer)', qty: 2, price: 1250.00 }
+];
+
+/* ============================================================
+   ITEM MANAGEMENT
+   ============================================================ */
+function renderItemInputs() {
+  const container = document.getElementById('itemsContainer');
+  container.innerHTML = items.map((item, idx) => `
+    <div class="grid grid-cols-12 gap-1.5 items-start bg-slate-50 p-2 rounded-xl border border-slate-200/70">
+      <div class="col-span-6">
+        <input type="text" value="${escapeHtml(item.desc)}" placeholder="Service / Product description"
+          class="field-input text-xs py-1.5" oninput="updateItem(${idx}, 'desc', this.value)">
+      </div>
+      <div class="col-span-2">
+        <input type="number" min="0" step="any" value="${item.qty}" placeholder="Qty"
+          class="field-input text-xs py-1.5 text-right font-mono-num" oninput="updateItem(${idx}, 'qty', parseFloat(this.value)||0)">
+      </div>
+      <div class="col-span-3">
+        <input type="number" min="0" step="0.01" value="${item.price}" placeholder="Price"
+          class="field-input text-xs py-1.5 text-right font-mono-num" oninput="updateItem(${idx}, 'price', parseFloat(this.value)||0)">
+      </div>
+      <div class="col-span-1 flex justify-center pt-1">
+        <button onclick="removeItem(${idx})" title="Remove" class="text-slate-400 hover:text-red-600 font-bold text-sm">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addItem() {
+  items.push({ desc: 'New Consultation / Deliverable Item', qty: 1, price: 500.00 });
+  renderItemInputs();
+  render();
+}
+
+function removeItem(idx) {
+  if (items.length === 1) return;
+  items.splice(idx, 1);
+  renderItemInputs();
+  render();
+}
+
+function updateItem(idx, key, val) {
+  items[idx][key] = val;
+  render();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ============================================================
+   IMAGE UPLOADS (HEADER LOGO & CUSTOM STAMP)
+   ============================================================ */
+function handleHeaderLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const imgEl = document.getElementById('paperHeaderLogo');
+    imgEl.src = e.target.result;
+    imgEl.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleCustomStamp(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      customStampImg = img;
+      const opt = document.getElementById('customStampOpt');
+      opt.disabled = false;
+      document.getElementById('stampStyle').value = 'custom';
+      render();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ============================================================
+   THEME & DATES
+   ============================================================ */
+function setTheme(hex) {
+  themeColor = hex;
+  document.getElementById('paperHeaderBorder').style.borderColor = hex;
+  document.getElementById('pDocTitle').style.color = hex;
+  document.getElementById('pHeroTotal').style.color = hex;
+  document.getElementById('pTableHead').style.backgroundColor = hex;
+  document.getElementById('pGrandTotal').style.color = hex;
+}
+
+function formatMYDate(isoStr) {
+  if (!isoStr) return '-';
+  const d = new Date(isoStr + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatMoney(num) {
+  return num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function newInvoiceNumber() {
+  const inp = document.getElementById('invNumber');
+  const match = inp.value.match(/^(.*?)(\d+)$/);
+  if (match) {
+    const prefix = match[1];
+    const numStr = match[2];
+    const nextNum = String(parseInt(numStr, 10) + 1).padStart(numStr.length, '0');
+    inp.value = prefix + nextNum;
+  } else {
+    inp.value = 'INV-' + new Date().getFullYear() + '-001';
+  }
+  render();
+}
+
+/* ============================================================
+   BUILT-IN COMPANY STAMP RENDERER
+   ============================================================ */
+function drawEmbeddedStamp() {
+  const canvas = document.getElementById('invoiceStampCanvas');
+  const enabled = document.getElementById('enableStamp').checked;
+  document.getElementById('stampSubControls').classList.toggle('opacity-40', !enabled);
+
+  if (!enabled) {
+    canvas.width = 10;
+    canvas.height = 10;
+    return;
+  }
+
+  const style = document.getElementById('stampStyle').value;
+  const ink = document.getElementById('stampInk').value;
+  const tiltDeg = parseInt(document.getElementById('stampTilt').value, 10);
+
+  const compName = (document.getElementById('fromName').value || '').toUpperCase().trim();
+  const ssm = (document.getElementById('fromSSM').value || '').toUpperCase().trim();
+  const rawAddr = (document.getElementById('fromAddress').value || '').toUpperCase().split('\n');
+  const addrLine = rawAddr[rawAddr.length - 1] || '';
+
+  const W = 520, H = 260;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const buf = document.createElement('canvas');
+  buf.width = W;
+  buf.height = H;
+  const bctx = buf.getContext('2d');
+  bctx.strokeStyle = ink;
+  bctx.fillStyle = ink;
+
+  if (style === 'custom' && customStampImg) {
+    const ratio = Math.min((W * 0.85) / customStampImg.width, (H * 0.85) / customStampImg.height);
+    const dw = customStampImg.width * ratio;
+    const dh = customStampImg.height * ratio;
+    bctx.drawImage(customStampImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else if (style === 'round') {
+    const cx = W / 2, cy = H / 2, r = 104;
+    bctx.lineWidth = 4;
+    bctx.beginPath(); bctx.arc(cx, cy, r, 0, Math.PI * 2); bctx.stroke();
+    bctx.lineWidth = 1.5;
+    bctx.beginPath(); bctx.arc(cx, cy, r - 6, 0, Math.PI * 2); bctx.stroke();
+    bctx.beginPath(); bctx.arc(cx, cy, r - 28, 0, Math.PI * 2); bctx.stroke();
+
+    drawArcText(bctx, compName, cx, cy, r - 17, -Math.PI / 2, true, 13, ink);
+    drawArcText(bctx, `CO. REG: ${ssm}`, cx, cy, r - 17, Math.PI / 2, false, 10.5, ink);
+
+    bctx.textAlign = 'center';
+    bctx.textBaseline = 'middle';
+    bctx.font = '800 13px Inter, Arial, sans-serif';
+    bctx.fillText(ssm.split(' ')[0] || 'MALAYSIA', cx, cy - 8);
+    bctx.font = '700 10px Inter, Arial, sans-serif';
+    bctx.fillText('MALAYSIA', cx, cy + 10);
+  } else {
+    // Standard Malaysian Rectangular Invoice Chop
+    const bw = 420, bh = 148;
+    const bx = (W - bw) / 2, by = (H - bh) / 2;
+
+    bctx.lineWidth = 4;
+    bctx.strokeRect(bx, by, bw, bh);
+    bctx.lineWidth = 1.5;
+    bctx.strokeRect(bx + 6, by + 6, bw - 12, bh - 12);
+
+    bctx.textAlign = 'center';
+    bctx.textBaseline = 'middle';
+
+    let nameFs = 17;
+    bctx.font = `800 ${nameFs}px Inter, Arial, sans-serif`;
+    if (bctx.measureText(compName).width > bw - 32) {
+      nameFs *= (bw - 32) / bctx.measureText(compName).width;
+      bctx.font = `800 ${nameFs}px Inter, Arial, sans-serif`;
+    }
+    bctx.fillText(compName, W / 2, by + 42);
+
+    bctx.font = '700 13px Inter, Arial, sans-serif';
+    bctx.fillText(`CO. REG. NO.: ${ssm}`, W / 2, by + 74);
+
+    let addrFs = 11.5;
+    bctx.font = `600 ${addrFs}px Inter, Arial, sans-serif`;
+    if (bctx.measureText(addrLine).width > bw - 32) {
+      addrFs *= (bw - 32) / bctx.measureText(addrLine).width;
+      bctx.font = `600 ${addrFs}px Inter, Arial, sans-serif`;
+    }
+    bctx.fillText(addrLine, W / 2, by + 104);
+  }
+
+  // Subtle rubber ink distress
+  const imgData = bctx.getImageData(0, 0, W, H);
+  const d = imgData.data;
+  let seed = 1337;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] > 0) {
+      seed = (seed * 16807) % 2147483647;
+      if ((seed / 2147483647) < 0.08) {
+        d[i + 3] = Math.round(d[i + 3] * 0.4);
+      }
+    }
+  }
+  bctx.putImageData(imgData, 0, 0);
+
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate((tiltDeg * Math.PI) / 180);
+  ctx.drawImage(buf, -W / 2, -H / 2);
+  ctx.restore();
+}
+
+function drawArcText(c, text, cx, cy, r, centerAngle, topSide, size, color) {
+  c.save();
+  c.fillStyle = color;
+  c.font = `800 ${size}px Inter, Arial, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+
+  const chars = [...text];
+  let widths = chars.map(ch => c.measureText(ch).width);
+  let totalW = widths.reduce((a, b) => a + b, 0) + 1.5 * (chars.length - 1);
+  const maxArc = r * Math.PI * 0.85;
+  if (totalW > maxArc) {
+    const sc = maxArc / totalW;
+    c.font = `800 ${size * sc}px Inter, Arial, sans-serif`;
+    widths = chars.map(ch => c.measureText(ch).width);
+    totalW = widths.reduce((a, b) => a + b, 0) + (1.5 * sc) * (chars.length - 1);
+  }
+
+  const totalAngle = totalW / r;
+  let angle = topSide ? centerAngle - totalAngle / 2 : centerAngle + totalAngle / 2;
+
+  for (let i = 0; i < chars.length; i++) {
+    const cw = widths[i];
+    const charAngle = topSide ? angle + (cw / 2) / r : angle - (cw / 2) / r;
+    c.save();
+    c.translate(cx + r * Math.cos(charAngle), cy + r * Math.sin(charAngle));
+    c.rotate(topSide ? charAngle + Math.PI / 2 : charAngle - Math.PI / 2);
+    c.fillText(chars[i], 0, 0);
+    c.restore();
+    angle += topSide ? (cw + 1.5) / r : -(cw + 1.5) / r;
+  }
+  c.restore();
+}
+
+/* ============================================================
+   MAIN RENDER FUNCTION
+   ============================================================ */
+function render() {
+  const curr = document.getElementById('currency').value;
+  document.querySelectorAll('.pCurr').forEach(el => el.textContent = curr);
+
+  // Header & Supplier
+  const fromName = document.getElementById('fromName').value;
+  document.getElementById('pFromName').textContent = fromName;
+  document.getElementById('pSignCompany').textContent = fromName.toUpperCase();
+  document.getElementById('pFromRegLine').textContent = 'Co. Reg. No.: ' + document.getElementById('fromSSM').value;
+
+  const tin = document.getElementById('fromTIN').value.trim();
+  const sst = document.getElementById('fromSST').value.trim();
+  const msic = document.getElementById('fromMSIC').value.trim();
+  const taxParts = [];
+  if (tin) taxParts.push(`TIN: ${tin}`);
+  if (sst) taxParts.push(`SST: ${sst}`);
+  if (msic) taxParts.push(`MSIC: ${msic}`);
+  const taxEl = document.getElementById('pFromTaxLine');
+  taxEl.textContent = taxParts.join(' · ');
+  taxEl.classList.toggle('hidden', taxParts.length === 0);
+
+  document.getElementById('pFromAddress').textContent = document.getElementById('fromAddress').value;
+  const phone = document.getElementById('fromPhone').value.trim();
+  const email = document.getElementById('fromEmail').value.trim();
+  document.getElementById('pFromContact').textContent = [phone ? `Tel: ${phone}` : '', email ? `Email: ${email}` : ''].filter(Boolean).join('  |  ');
+
+  // Meta
+  document.getElementById('pDocTitle').textContent = document.getElementById('docTitle').value;
+  document.getElementById('pInvNumber').textContent = document.getElementById('invNumber').value;
+  document.getElementById('pInvDate').textContent = formatMYDate(document.getElementById('invDate').value);
+  const dueFormatted = formatMYDate(document.getElementById('dueDate').value);
+  document.getElementById('pDueDate').textContent = dueFormatted;
+  document.getElementById('pHeroDueNote').textContent = `Payable by ${dueFormatted}`;
+  document.getElementById('pPayTerms').textContent = document.getElementById('payTerms').value;
+
+  const po = document.getElementById('poNumber').value.trim();
+  document.getElementById('pPoRow').classList.toggle('hidden', !po);
+  document.getElementById('pPoNumber').textContent = po;
+
+  // Client
+  document.getElementById('pToName').textContent = document.getElementById('toName').value;
+  document.getElementById('pToReg').textContent = document.getElementById('toReg').value;
+  document.getElementById('pToAddress').textContent = document.getElementById('toAddress').value;
+  const pic = document.getElementById('toPIC').value.trim();
+  document.getElementById('pToPIC').textContent = pic ? `Attn: ${pic}` : '';
+
+  // Line Items & Math
+  let subtotal = 0;
+  const tbody = document.getElementById('pItemsBody');
+  tbody.innerHTML = items.map((item, i) => {
+    const lineTotal = (item.qty || 0) * (item.price || 0);
+    subtotal += lineTotal;
+    return `
+      <tr>
+        <td class="py-2.5 px-3 text-center text-slate-400 font-mono-num">${i + 1}</td>
+        <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(item.desc || '-')}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num text-slate-700">${item.qty}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num text-slate-700">${formatMoney(item.price)}</td>
+        <td class="py-2.5 px-3 text-right font-mono-num font-bold text-slate-900">${formatMoney(lineTotal)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const discount = parseFloat(document.getElementById('discountAmt').value) || 0;
+  const shipping = parseFloat(document.getElementById('shippingAmt').value) || 0;
+  const sstRate = parseFloat(document.getElementById('sstRate').value) || 0;
+
+  const taxableBase = Math.max(0, subtotal - discount + shipping);
+  const sstAmount = taxableBase * (sstRate / 100);
+  const grandTotal = taxableBase + sstAmount;
+
+  document.getElementById('pSubtotal').textContent = `${curr} ${formatMoney(subtotal)}`;
+  
+  document.getElementById('pDiscountRow').classList.toggle('hidden', discount <= 0);
+  document.getElementById('pDiscount').textContent = `- ${curr} ${formatMoney(discount)}`;
+
+  document.getElementById('pShippingRow').classList.toggle('hidden', shipping <= 0);
+  document.getElementById('pShipping').textContent = `${curr} ${formatMoney(shipping)}`;
+
+  document.getElementById('pSstRow').classList.toggle('hidden', sstRate <= 0);
+  document.getElementById('pSstLabel').textContent = `SST (${sstRate}%)`;
+  document.getElementById('pSst').textContent = `${curr} ${formatMoney(sstAmount)}`;
+
+  document.getElementById('pGrandTotal').textContent = `${curr} ${formatMoney(grandTotal)}`;
+  document.getElementById('pHeroTotal').textContent = `${curr} ${formatMoney(grandTotal)}`;
+
+  // Bank & Notes
+  document.getElementById('pBankName').textContent = document.getElementById('bankName').value;
+  document.getElementById('pBankAcc').textContent = 'Account No: ' + document.getElementById('bankAcc').value;
+  document.getElementById('pBankHolder').textContent = 'Account Name: ' + document.getElementById('bankHolder').value;
+  document.getElementById('pInvNotes').textContent = document.getElementById('invNotes').value;
+
+  drawEmbeddedStamp();
+}
+
+/* ============================================================
+   LOCAL STORAGE PERSISTENCE & JSON BACKUP
+   ============================================================ */
+const PROFILE_FIELDS = [
+  'fromName', 'fromSSM', 'fromTIN', 'fromSST', 'fromMSIC',
+  'fromAddress', 'fromPhone', 'fromEmail', 'bankName', 'bankAcc', 'bankHolder', 'invNotes'
+];
+
+function saveProfile() {
+  const data = {};
+  PROFILE_FIELDS.forEach(id => data[id] = document.getElementById(id).value);
+  localStorage.setItem('my_invoice_profile_v1', JSON.stringify(data));
+  alert('✅ Your company profile & bank details have been saved locally in your browser!');
+}
+
+function loadProfile() {
+  const raw = localStorage.getItem('my_invoice_profile_v1');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    PROFILE_FIELDS.forEach(id => {
+      if (data[id] !== undefined) document.getElementById(id).value = data[id];
+    });
+  } catch (e) {}
+}
+
+function exportJSON() {
+  const payload = {
+    invNumber: document.getElementById('invNumber').value,
+    invDate: document.getElementById('invDate').value,
+    dueDate: document.getElementById('dueDate').value,
+    fromName: document.getElementById('fromName').value,
+    fromSSM: document.getElementById('fromSSM').value,
+    toName: document.getElementById('toName').value,
+    items,
+    sstRate: document.getElementById('sstRate').value
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${payload.invNumber || 'invoice'}.json`;
+  a.click();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const today = new Date();
+  const due = new Date(today);
+  due.setDate(today.getDate() + 30);
+
+  document.getElementById('invDate').value = today.toISOString().split('T')[0];
+  document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+
+  loadProfile();
+  renderItemInputs();
+  render();
+});
+</script>
+</body>
+</html>
